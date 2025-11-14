@@ -1,0 +1,126 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Olympus template
+Globals:
+  Function:
+    Timeout: 900
+    MemorySize: 1024
+    Environment:
+      Variables:
+        PRIVILEGED_KEY_ARN: !GetAtt PrivilegedEncryptionKey.Arn
+    VpcConfig:
+      SecurityGroupIds:
+        - !Ref basicOutboundSecurityGroup
+      SubnetIds:
+        - !Ref SubnetId # Todo: Make param 
+    Tags: &tags
+        Application: !Sub esi_ChatADP_${stage}
+        Owner: Aadarsh.Pandey@ADP.com
+        Resource_Owner1: Aadarsh.Pandey@ADP.com
+
+Conditions:
+  IsNotSandBox: !Or
+    - !Equals [!Ref stage, prod-es]
+    - !Equals [!Ref stage, prod-esi]
+    - !Equals [!Ref stage, nonprod-es]
+    - !Equals [!Ref stage, nonprod-esi]
+    - !Equals [!Ref stage, dev]
+    - !Equals [!Ref stage, preprod-es]
+    - !Equals [!Ref stage, preprod-esi]
+  
+  IsNotLTRelated: !Or
+    - !Equals [!Ref stage, prod-es]
+    - !Equals [!Ref stage, prod-esi]
+    - !Equals [!Ref stage, nonprod-es]
+    - !Equals [!Ref stage, nonprod-esi]
+    - !Equals [!Ref stage, preprod-es]
+    - !Equals [!Ref stage, preprod-esi]
+
+
+Resources:
+
+  #############
+  ##  KEYS   ##
+  #############
+
+
+  S3EncryptionKey:
+  Type: AWS::KMS::Key
+  DeletionPolicy: Retain
+  Properties:
+    Description: !Sub Encrypt S3 data used in {AWS::StackName}
+    EnableKeyRotation: true
+    MultiRegion: true
+    KeyPolicy:
+      Version: '2012-10-17'
+      Statement:
+        - Effect: Allow
+          Action:
+            - kms:*
+          Principal:
+            AWS:
+              - !Sub arn:aws:iam::${AWS::AccountId}:root
+              - !Sub arn:aws:iam::${AWS::AccountId}:role/AWS-PowerUsers
+              - !Sub arn:aws:iam::${AWS::AccountId}:role/AWS-Admins
+          Resource:
+            - '*'
+        - Sid: Allow cloudwatch logs Service Principal usage
+          Effect: Allow
+          Principal:
+            Service: !Sub logs.${AWS::Region}.amazonaws.com
+          Action:
+            - kms:GenerateDataKey
+            - kms:Decrypt
+          Resource: '*'
+
+  ##################################
+  # S3                             #
+  ##################################
+
+  RAGDocumentStoreS3:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain 
+    Properties:
+      BucketName: !Join
+        - '-'
+        - - !Ref AWS::StackName
+          - ragdocumentstore
+          - !Select
+            - 0
+            - !Split
+              - '-'
+              - !Select
+                - 2
+                - !Split
+                  - /
+                  - !Ref AWS::StackId
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !GetAtt S3EncryptionKey.Arn
+            BucketKeyEnabled: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods:
+              - PUT
+            AllowedOrigins:
+              - '*'
+            AllowedHeaders:
+              - '*'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: GSORetentionRule
+            Status: Enabled
+            ExpirationInDays: !Ref DataRetentionDuration    
+      Tags:
+        - Key: Application
+          Value: esi_ChatADP_essentials
+        - Key: Owner
+          Value: Aadarsh.Pandey@ADP.com            

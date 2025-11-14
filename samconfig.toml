@@ -1,0 +1,107 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "olympus-guided-implementation -test"
+resolve_s3 = true
+s3_prefix = "sam-agent-assist-test"
+tags = "Resource_Owner1=rpa_ocr_aws_dev@ad.esi.adp.com Resource_Owner2=Aadarsh.Pandey@adp.com OwnerDetails=rpa_ocr_aws_dev@ad.esi.adp.com"
+region = "eu-west-3"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = [
+    "stage=dev",
+    "VPCId=vpc-04152ef185b758dfb",
+    "SubnetId=subnet-0c35ea986e8a7c408",
+    "OpenAIBaseURL=https://aigateway-emea-nonprod.oneadp.com/v0/r0",
+    "OpenAICompletionModel=gpt-4.1-mini_2025-04-14-pgo-emea",
+    "OpenAIEmbeddingModel=text-embedding-ada-002_2-pgo-emea",
+    "OpenAIClassificationModel=gpt-4.1-nano_2025-04-14-pgo-emea",
+    "OpenAIAPIVersion=2024-10-21",
+    "OpenAIAPIVersion=2024-10-21",
+    "OpenSearchHost=vpc-esi-digitech-genai-test-wqj2sboa4arkkgkpzdoignyvqq.eu-west-3.es.amazonaws.com",
+    "OpenSearchPort=443",
+    "OpenSearchRegion=eu-west-3",
+    "KNNIndexName=agent_assist_test_rag_index",
+    "RedactionService=azure",
+    "UserAndCreatedDateIndexName=UserIDCreatedDateIndex",
+    "ChatIDIndexName=ChatIdIndex",
+    "AzureRedactionEndPoint=https://lang-rpa-blueprism-weu-nonprod.cognitiveservices.azure.com/",
+    "UserIDOnlyIndex=UserIdIndex",
+    "PageCountLimit=100",
+    "TokenModelName=cl100k_base",
+    "TokenPerChunk=3000",
+    "OverlapTokenCount=20",
+    "OneDataS3Bucket=esi-emea-digitech-bip-service-de-prod",
+    "OneDataS3Prefix=esi/service_assist/pipeline_dump/",
+    "DataRetentionDuration=180",
+    "AIGWActivePingEndpoint=https://check.gaisvc-gw-apr.euce1.scn.aws.adp/v0/r0/ping",
+    "AIGWDRPingEndpoint=https://check.gaisvc-gw-apr.euwe3.scn.aws.adp/v0/r0/ping",
+    "LanguageServiceEndpoint=https://acgw.langservice.rpa-euw3-inp.euwe3.scn.aws.adp/EU/REST/LANGSERVICE/language/:analyze-text?api-version=2025-05-15-preview",
+    "EKMAPIUrl=https://api.cdo-inp.euce1.scn.aws.adp/ekmrelevance/single",
+    "EKMAPIKey=7ksGjmK1V26UtFrRd7wO181wkFX5L5LC1kwusKdq",
+    "WebSearchAPIURL=https://oneai.agentstore.oneadp.com/agent/live-search/search-with-scraping",
+    "WebSearchAPIKey=e4b2d8c3-9a1e-4b7c-8d6f-3c9a2e6f8b4d",
+    "RequestWaitTime=3",
+    "MaxRowsPerFile=1000",
+    "MaxColumnsPerFile=20",
+    "MaxSheetsPerFile=2",
+    "NonPrivilegedRoles=ESI_Agent_Assist_User",
+    "PrivilegedRoles=ESI_Agent_Assist_Privileged_User",
+    "AgentID=asst_nWYD0T7yc6FHqbYdtU35SS36",
+    "AIFoundryProject=https://aifdry-rpablueprism-cfr-nonprod.services.ai.azure.com/api/projects/foundryproject",
+]
+image_repositories = []
+disable_rollback = false
+
+[prefit.deploy.parameters]
+stack_name = "sam-agent-assist-prefit"
+resolve_s3 = true
+s3_prefix = "sam-agent-assist-prefit"
+tags = "Resource_Owner1=rpa_ocr_aws_dev@ad.esi.adp.com Resource_Owner2=Aadarsh.Pandey@adp.com OwnerDetails=rpa_ocr_aws_dev@ad.esi.adp.com"
+region = "eu-west-3"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = [
+    "stage=prefit",
+    "VPCId=vpc-04152ef185b758dfb",
+    "SubnetId=subnet-0c35ea986e8a7c408",
+    "OpenAIBaseURL=https://aigateway-emea-nonprod.oneadp.com/v0/r0",
+    "BedrockBaseURL=https://aigateway-emea-nonprod.oneadp.com/v0/r1",
+    "OpenAICompletionModel=gpt-4.1-mini_2025-04-14-pgo-emea",
+    "OpenAIEmbeddingModel=text-embedding-ada-002_2-pgo-emea",
+    "OpenAIClassificationModel=gpt-4.1-nano_2025-04-14-pgo-emea",
+    "OpenAIAPIVersion=2024-10-21",
+    "OpenSearchHost=vpc-esi-digitech-genai-test-wqj2sboa4arkkgkpzdoignyvqq.eu-west-3.es.amazonaws.com",
+    "OpenSearchPort=443",
+    "OpenSearchRegion=eu-west-3",
+    "KNNIndexName=agent_assist_rag_index_dev",
+    "RedactionService=azure",
+    "UserAndCreatedDateIndexName=UserIDCreatedDateIndex",
+    "ChatIDIndexName=ChatIdIndex",
+    "AzureRedactionEndPoint=https://lang-rpa-blueprism-weu-nonprod.cognitiveservices.azure.com/",
+    "UserIDOnlyIndex=UserIdIndex",
+    "PageCountLimit=100",
+    "TokenModelName=cl100k_base",
+    "TokenPerChunk=3000",
+    "OverlapTokenCount=20",
+    "OneDataS3Bucket=esi-emea-digitech-bip-service-de-dit",
+    "OneDataS3Prefix=esi/service_assist/pipeline_dump/",
+    "DataRetentionDuration=180",
+    "AIGWActivePingEndpoint=https://check.gaisvc-gw-apr.euce1.scn.aws.adp/v0/r0/ping",
+    "AIGWDRPingEndpoint=https://check.gaisvc-gw-apr.euwe3.scn.aws.adp/v0/r0/ping",
+    "LanguageServiceEndpoint=https://acgw.langservice.rpa-euw3-inp.euwe3.scn.aws.adp/EU/REST/LANGSERVICE/language/:analyze-text?api-version=2025-05-15-preview",
+    "EKMAPIUrl=https://api.cdo-inp.euce1.scn.aws.adp/ekmrelevance/single",
+    "EKMAPIKey=7ksGjmK1V26UtFrRd7wO181wkFX5L5LC1kwusKdq",
+    "WebSearchAPIURL=https://oneai.agentstore.oneadp.com/agent/live-search/search-with-scraping",
+    "WebSearchAPIKey=e4b2d8c3-9a1e-4b7c-8d6f-3c9a2e6f8b4d",
+    "RequestWaitTime=3",
+    "MaxRowsPerFile=1000",
+    "MaxColumnsPerFile=20",
+    "MaxSheetsPerFile=2",
+    "NonPrivilegedRoles=ESI_Agent_Assist_User",
+    "PrivilegedRoles=ESI_Agent_Assist_Privileged_User",
+    "AgentID=asst_nWYD0T7yc6FHqbYdtU35SS36",
+    "AIFoundryProject=https://aifdry-rpablueprism-cfr-nonprod.services.ai.azure.com/api/projects/foundryproject",
+]
+image_repositories = []
+disable_rollback = false
